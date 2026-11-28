@@ -604,14 +604,6 @@ function App() {
                             })}{' '}
                         <Icon name="chevron" size={12} />
                       </button>
-                      <div className="budget-note">
-                        <Icon name="info" size={16} />
-                        <p>
-                          {t('Ngân sách cần quy đổi sẵn về')}{' '}
-                          <strong>{t('USD năm 2010')}</strong>
-                          {t('. Hệ thống không tự điều chỉnh lạm phát.')}
-                        </p>
-                      </div>
                       {error && (
                         <div className="error-banner" role="alert">
                           <Icon name="info" size={18} />

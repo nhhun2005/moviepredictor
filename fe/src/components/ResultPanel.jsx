@@ -20,13 +20,6 @@ export default function ResultPanel({ prediction, busy, onExport }) {
       </span>
       <div className="result-heading">
         <h2>{t('Kết quả dự đoán')}</h2>
-        <span className={`tag ${result ? 'mint' : ''}`}>
-          {busy
-            ? t('Đang phân tích')
-            : result
-              ? t('Đã hoàn tất')
-              : t('Chờ dữ liệu')}
-        </span>
       </div>
       <div className="revenue-card">
         <div className="eyebrow">
