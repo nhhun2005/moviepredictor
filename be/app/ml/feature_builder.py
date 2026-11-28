@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from app.schemas.prediction import PredictionRequest
-from app.services.director_history_service import DirectorHistoryStats
+from app.services.director_history_service import DirectorHistoryService, DirectorHistoryStats
 
 
 class UnsupportedGenreError(ValueError):
@@ -21,7 +21,13 @@ def genre_to_column_name(genre: str) -> str:
 class FeatureBuilder:
     """Builds single-row DataFrames matching the exact trained pipeline feature contract."""
 
-    def __init__(self, schema: dict[str, Any], model_info: dict[str, Any]) -> None:
+    def __init__(
+        self,
+        schema: dict[str, Any],
+        model_info: dict[str, Any],
+        director_history: DirectorHistoryService | None = None,
+    ) -> None:
+        self.director_history = director_history
         valid_values = schema.get("valid_values")
         if not isinstance(valid_values, dict):
             raise ValueError("Schema is missing 'valid_values' dictionary.")
@@ -104,11 +110,19 @@ class FeatureBuilder:
     def build_features(
         self,
         request: PredictionRequest,
-        history_stats: DirectorHistoryStats,
+        history_stats: DirectorHistoryStats | None = None,
     ) -> pd.DataFrame:
         """Transform a validated request and director history into a single-row DataFrame."""
         selected_genres = self.validate_genres(request.genres)
         selected_genre_cols = {self.genre_column_map[genre] for genre in selected_genres}
+
+        if history_stats is None:
+            if self.director_history is None:
+                raise ValueError("DirectorHistoryService or explicit history_stats is required.")
+            # Use the original name before mapping to the top-director vocabulary.
+            history_stats = self.director_history.get_history(
+                director=request.director, release_year=request.release_year
+            )
 
         row: dict[str, Any] = {
             "company_top": self.map_categorical(request.company, self.companies),

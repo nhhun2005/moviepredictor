@@ -416,7 +416,9 @@ def load_and_validate_artifacts(settings: Settings) -> LoadedArtifacts:
         raise ArtifactLoadError(f"Dataset validation failed: {exc}") from exc
 
     try:
-        feature_builder = FeatureBuilder(schema=schema, model_info=model_info)
+        feature_builder = FeatureBuilder(
+            schema=schema, model_info=model_info, director_history=director_history
+        )
     except ValueError as exc:
         raise ArtifactLoadError(f"Feature contract validation failed: {exc}") from exc
 

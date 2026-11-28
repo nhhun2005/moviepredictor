@@ -2,6 +2,8 @@
 
 import copy
 import math
+import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,7 +11,8 @@ from pydantic import ValidationError
 
 from app.ml.feature_builder import FeatureBuilder, UnsupportedGenreError
 from app.schemas.prediction import PredictionRequest
-from app.services.director_history_service import DirectorHistoryStats
+from app.services.director_history_service import DirectorHistoryService, DirectorHistoryStats
+import pandas as pd
 
 
 def _valid_payload() -> dict:
@@ -148,3 +151,39 @@ def test_feature_builder_validates_genre_columns_against_metadata(
 
     with pytest.raises(ValueError, match="genre_columns"):
         FeatureBuilder(schema=bad_schema, model_info=sample_model_info)
+
+
+@pytest.mark.parametrize("director", ["Christopher Nolan", "unknown", "New Director"])
+def test_full_28_feature_contract_with_director_service(director: str) -> None:
+    """Use production schema and history from both splits without loading model PKLs."""
+    model_dir = Path(__file__).resolve().parents[1] / "models"
+    schema = json.loads((model_dir / "schema.json").read_text(encoding="utf-8"))
+    model_info = json.loads(
+        (model_dir / "model_info_director_history.json").read_text(encoding="utf-8")
+    )
+    history = DirectorHistoryService(pd.DataFrame([
+        {"director_main": "Christopher Nolan", "release_year": 2020, "log_revenue_adj": 18., "split": "train"},
+        {"director_main": "Christopher Nolan", "release_year": 2024, "log_revenue_adj": 20., "split": "test"},
+        {"director_main": "Christopher Nolan", "release_year": 2027, "log_revenue_adj": 22., "split": "test"},
+        {"director_main": "unknown", "release_year": 2010, "log_revenue_adj": 16., "split": "train"},
+    ]))
+    builder = FeatureBuilder(schema, model_info, director_history=history)
+    payload = _valid_payload()
+    payload["director"] = director
+    features = builder.build_features(PredictionRequest(**payload))
+    assert features.shape == (1, 28)
+    assert features.columns.tolist() == model_info["features"]
+    assert "release_year" not in features.columns
+    row = features.iloc[0]
+    assert row["director_top"] == "other"
+    assert row["dir_prior_n"] == (2 if director == "Christopher Nolan" else 0)
+    assert row["dir_prior_mean_logrev"] == (19. if director == "Christopher Nolan" else 17.)
+    assert row["log_budget_adj"] == pytest.approx(math.log1p(payload["budget_adj"]))
+    for genre in schema["valid_values"]["genres"]:
+        assert row["genre_" + genre.replace(" ", "_")] == int(genre in payload["genres"])
+
+
+def test_feature_builder_requires_history_source(sample_schema: dict, sample_model_info: dict) -> None:
+    builder = FeatureBuilder(sample_schema, sample_model_info)
+    with pytest.raises(ValueError, match="DirectorHistoryService"):
+        builder.build_features(PredictionRequest(**_valid_payload()))

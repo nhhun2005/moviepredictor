@@ -7,6 +7,17 @@ A lightweight FastAPI and Scikit-learn Machine Learning inference service that p
 
 Both models receive the exact same 28-feature input `pandas.DataFrame`. Model B does not consume Model A's output, and `is_hot` is never derived from `predicted_revenue`.
 
+### Building features directly from a request
+
+The canonical implementation is `app/ml/feature_builder.py` (this repository uses the `app` package, not a top-level `be/ml` package). Supply the loaded `DirectorHistoryService` to build directly from a validated request:
+
+```python
+builder = FeatureBuilder(schema, model_info, director_history=history_service)
+features = builder.build_features(prediction_request)
+```
+
+The lookup uses the original director name and strictly earlier release years before mapping unknown categorical names to `other`. Explicit `builder.build_features(request, history_stats)` remains supported for existing callers. The output follows `model_info["features"]` order; no release year, target values, or frontend display fields are included.
+
 ---
 
 ## Architecture
