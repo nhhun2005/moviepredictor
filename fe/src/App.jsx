@@ -1,4 +1,5 @@
 import LanguageSwitcher from './components/LanguageSwitcher'
+import ThemeToggle from './components/ThemeToggle'
 import { useLanguage } from './lib/i18n'
 import Icon from './components/Icon'
 import Field from './components/Field'
@@ -8,6 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import catalog from './data/catalog.json'
 import { request, toPayload, validateForm, validateResult } from './lib/api'
 import './App.css'
+import './theme.css'
 
 const BASE = import.meta.env.VITE_API_BASE_URL || '/backend'
 const HISTORY_KEY = 'moviepredictor.history.v1'
@@ -313,6 +315,7 @@ function App() {
             <strong>{selectedNav}</strong>
           </div>
           <div className="topbar-right">
+            <ThemeToggle />
             <LanguageSwitcher />
           </div>
         </header>

@@ -76,9 +76,9 @@ export default function ResultPanel({ prediction, busy, onExport }) {
           <svg viewBox="0 0 240 140" aria-hidden="true">
             <defs>
               <linearGradient id="gauge-gradient">
-                <stop offset="0" stopColor="#facc15" />
-                <stop offset="0.5" stopColor="#fb923c" />
-                <stop offset="1" stopColor="#ef4444" />
+                <stop offset="0" stopColor="var(--gauge-low, #facc15)" />
+                <stop offset="0.5" stopColor="var(--gauge-mid, #fb923c)" />
+                <stop offset="1" stopColor="var(--gauge-high, #ef4444)" />
               </linearGradient>
             </defs>
             <path className="gauge-track" d="M25 120a95 95 0 0 1 190 0" />

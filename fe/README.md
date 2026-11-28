@@ -19,6 +19,7 @@ Mở http://127.0.0.1:5173. Node.js 22.12+; đã kiểm tra với Node 24.
 - Loading, kiểm tra đầu vào, lỗi theo trường (422), model chưa sẵn sàng (503), mất kết nối và kết nối lại.
 - Lưu tối đa 20 kết quả thành công trong localStorage của trình duyệt này; xem lại và tải JSON.
 - Thông tin mẫu chỉ điền form; không tạo kết quả dự đoán giả.
+- Nút Dark/Light nằm bên trái menu ngôn ngữ, ghi nhớ chế độ trên trình duyệt. Light mode dùng nền trắng kem và chữ nâu đậm; form, bảng kết quả, lịch sử và menu có bảng màu riêng. Đổi chế độ không xóa thông tin phim hoặc kết quả đang xem.
 - Điều hướng gồm Dự đoán phim và Lịch sử dự đoán. Giao diện dùng dải vàng–cam–đỏ trên nền tối, kể cả đồng hồ HOT. Menu ngôn ngữ tùy chỉnh hỗ trợ bàn phím, đóng bằng Escape hoặc khi bấm ra ngoài. Nhãn HOT vẫn lấy trực tiếp từ backend.
 
 ## API
