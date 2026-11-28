@@ -1,0 +1,31 @@
+# Local environments, secrets, and tooling
+.env
+.venv/
+.python/
+.tools/
+.baseline-hashes.json
+.implementation-spec.txt
+backend_artifacts.zip*
+
+# Model artifacts and datasets (mounted read-only at runtime)
+models/
+data/
+
+# Notebooks, training scripts, and original datasets
+notebooks/
+training/
+*.ipynb
+*tmdb*
+*movies_metadata*
+*credits*
+*ratings*
+
+# Tests, docs, VCS, and Python caches
+tests/
+README.md
+.git/
+.gitignore
+.dockerignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
