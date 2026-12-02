@@ -417,13 +417,15 @@ function App() {
                       <div className="form-grid three">
                         <Field
                           name="budget_adj"
-                          label={t('Ngân sách *')}
+                          label={t('Ngân sách (USD năm 2010) *')}
                           errors={errors}
+                          hint={t('Nhập USD đã quy đổi về giá năm 2010; ứng dụng không tự đổi tiền tệ hoặc điều chỉnh lạm phát.')}
                         >
                           <div className="input-addon">
                             <span>$</span>
                             <input
                               {...inputProps('budget_adj')}
+                              aria-describedby={errors.budget_adj ? 'budget_adj-error' : 'budget_adj-hint'}
                               type="number"
                               min="0"
                               step="any"

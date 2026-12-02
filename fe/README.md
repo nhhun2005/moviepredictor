@@ -16,6 +16,7 @@ Mở http://127.0.0.1:5173. Node.js 22.12+; đã kiểm tra với Node 24.
 - Form: tên phim tùy chọn, ngân sách, thời lượng, tháng/năm phát hành, hãng, đạo diễn chính, một diễn viên đại diện, nhiều thể loại.
 - Danh mục từ API; nhập tự do hãng/đạo diễn/diễn viên ngoài danh sách vẫn được hỗ trợ.
 - Doanh thu USD năm 2010, xác suất HOT và nhãn phân loại độc lập từ backend.
+- Mức hiển thị xác suất HOT (`src/lib/hotLevel.js`) chia thành 3 khoảng cố định để đọc nhanh trên giao diện: `Thấp` (`<30%`), `Trung bình` (`30–<70%`), `Cao` (`≥70%`). Đây là quy ước trình bày UI, không phải ngưỡng hiệu chỉnh (calibrated) hay tối ưu theo dữ liệu, và không ảnh hưởng tới quyết định `is_hot` từ backend.
 - Loading, kiểm tra đầu vào, lỗi theo trường (422), model chưa sẵn sàng (503), mất kết nối và kết nối lại.
 - Lưu tối đa 20 kết quả thành công trong localStorage của trình duyệt này; xem lại và tải JSON.
 - Thông tin mẫu chỉ điền form; không tạo kết quả dự đoán giả.

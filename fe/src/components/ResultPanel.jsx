@@ -1,10 +1,12 @@
 import { useLanguage } from '../lib/i18n'
 import Icon from './Icon'
 import { money, percent } from '../lib/format'
+import { HOT_LEVELS, getHotLevel } from '../lib/hotLevel'
 
 export default function ResultPanel({ prediction, busy, onExport }) {
   const { locale, t } = useLanguage()
   const result = prediction?.result
+  const hotLevel = !busy && result ? getHotLevel(result.hot_probability) : null
   return (
     <aside
       className="results"
@@ -15,7 +17,7 @@ export default function ResultPanel({ prediction, busy, onExport }) {
         {busy
           ? t('Đang phân tích thông tin phim.')
           : result
-            ? `${t('Dự đoán hoàn tất.')} ${t('Doanh thu')} ${money(result.predicted_revenue)}. ${t('Xác suất HOT')} ${percent(result.hot_probability, locale)}. ${result.is_hot ? t('Phim HOT.') : t('Phim chưa HOT.')}`
+            ? `${t('Dự đoán hoàn tất.')} ${t('Doanh thu')} ${money(result.predicted_revenue)}. ${t('Xác suất HOT')} ${percent(result.hot_probability, locale)}.${hotLevel ? ` ${t('Mức xác suất')}: ${t(hotLevel.label)} (${hotLevel.rangeLabel}).` : ''} ${result.is_hot ? t('Phim HOT.') : t('Phim chưa HOT.')}`
             : t('Chưa có kết quả dự đoán.')}
       </span>
       <div className="result-heading">
@@ -98,19 +100,43 @@ export default function ResultPanel({ prediction, busy, onExport }) {
             <span>100%</span>
           </div>
         </div>
-        <div className="gauge-legend" aria-hidden="true">
-          <span>
-            <i />
-            {t('Thấp')}
-          </span>
-          <span>
-            <i />
-            {t('Trung bình')}
-          </span>
-          <span>
-            <i />
-            {t('Cao')}
-          </span>
+        {hotLevel && (
+          <div
+            className={`hot-level hot-level--${hotLevel.key}`}
+            data-hot-level={hotLevel.key}
+            aria-label={`${t('Mức xác suất HOT')}: ${t(hotLevel.label)} (${hotLevel.rangeLabel})`}
+          >
+            <span className="hot-level-caption">{t('Mức xác suất')}</span>
+            <strong className="hot-level-value">
+              <i className="hot-level-dot" aria-hidden="true" />
+              {t(hotLevel.label)}
+              <small className="hot-level-range">{hotLevel.rangeLabel}</small>
+            </strong>
+          </div>
+        )}
+        <div
+          className="gauge-legend"
+          role="list"
+          aria-label={t('Thang mức xác suất HOT')}
+        >
+          {HOT_LEVELS.map((level) => {
+            const isActive = hotLevel?.key === level.key
+            return (
+              <span
+                key={level.key}
+                role="listitem"
+                className={isActive ? `is-active is-${level.key}` : undefined}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                <b className="gauge-legend-title">
+                  <i aria-hidden="true" />
+                  {t(level.label)}
+                </b>
+                <small className="gauge-legend-range">{level.rangeLabel}</small>
+                {isActive && <em className="sr-only"> ({t('Hiện tại')})</em>}
+              </span>
+            )
+          })}
         </div>
         <div className={`hot-verdict ${result?.is_hot ? 'positive' : ''}`}>
           <Icon

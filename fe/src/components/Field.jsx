@@ -11,7 +11,7 @@ export default function Field({ label, name, errors, hint, children }) {
           {t(errors[name])}
         </span>
       ) : (
-        hint && <span className="field-hint">{hint}</span>
+        hint && <span id={`${name}-hint`} className="field-hint">{hint}</span>
       )}
     </div>
   )
