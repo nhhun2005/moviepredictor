@@ -4,6 +4,7 @@ import { useLanguage } from './lib/i18n'
 import Icon from './components/Icon'
 import Field from './components/Field'
 import ResultPanel from './components/ResultPanel'
+import TrainingPanel from './components/TrainingPanel'
 import { money, percent } from './lib/format'
 import { useEffect, useRef, useState } from 'react'
 import catalog from './data/catalog.json'
@@ -116,7 +117,8 @@ function App() {
   }
   const selectedNav = {
     predict: t('Dự đoán phim'),
-    history: t('Lịch sử dự đoán')
+    history: t('Lịch sử dự đoán'),
+    training: t('Dữ liệu train')
   }[page]
 
   async function connect() {
@@ -290,7 +292,8 @@ function App() {
         <nav aria-label={t('Điều hướng chính')}>
           {[
             ['predict', 'spark', t('Dự đoán phim')],
-            ['history', 'history', t('Lịch sử dự đoán')]
+            ['history', 'history', t('Lịch sử dự đoán')],
+            ['training', 'database', t('Dữ liệu train')]
           ].map(([key, icon, label]) => (
             <button
               key={key}
@@ -342,7 +345,7 @@ function App() {
                     ? t(
                         'Xem lại những kịch bản bạn đã phân tích trên trình duyệt này.'
                       )
-                    : ''}
+                    : t('Thêm phim đã có doanh thu thực tế và tải tập train để huấn luyện lại mô hình.')}
               </p>
             </div>
           </div>
@@ -742,6 +745,9 @@ function App() {
               )}
             </section>
           )}
+          <div hidden={page !== 'training'}>
+            <TrainingPanel api={api} genres={options.genres} genreNames={genreNames} />
+          </div>
           <footer className="page-footer">
             <span>© {CURRENT_YEAR} MoviePredict</span>
           </footer>

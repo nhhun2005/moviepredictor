@@ -23,6 +23,12 @@ export default function Icon({ name, size = 20 }) {
         <path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6M12 7v5l3 2" />
       </>
     ),
+    database: (
+      <>
+        <ellipse cx="12" cy="5" rx="8" ry="3" />
+        <path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0" />
+      </>
+    ),
     info: (
       <>
         <circle cx="12" cy="12" r="9" />

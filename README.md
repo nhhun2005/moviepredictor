@@ -2,12 +2,25 @@
 
 Web dự đoán doanh thu phim và khả năng HOT. `fe/` dùng React + Vite; `be/` dùng FastAPI + Scikit-learn.
 
+## Chạy PostgreSQL và API bằng Docker
+
+Từ thư mục gốc, đặt `movies_clean.csv` vào `be/data/`, rồi chạy:
+
+```sh
+docker compose up -d --build
+docker compose logs -f backend
+```
+
+API nghe ở `http://127.0.0.1:8000`, PostgreSQL ở `127.0.0.1:5432`. Lần đầu chạy, backend nhập dữ liệu từ `movies_clean.csv`, cùng `tmdb_content.csv` và `movielens_links_matched.csv` nếu có trong cùng thư mục. Mỗi CSV chỉ được nhập một lần vào volume `postgres_data`. `docker compose down` giữ dữ liệu.
+
+Chạy giao diện theo hướng dẫn bên dưới. Trong tab **Dữ liệu train**, nhập thông tin phim và doanh thu thực tế đã quy về USD năm 2010, rồi chọn **Lưu vào tập train**. Nút **Xuất toàn bộ CSV train** tải `movies_train.csv` với các cột theo thứ tự của `movies_clean.csv`, gồm dữ liệu train ban đầu và phim vừa thêm. Các tính năng nhập và xuất hoạt động khi chưa có hai tệp model `.pkl`.
+
 ## Chạy giao diện
 
 Yêu cầu Node.js 22.12+ (đã kiểm tra với Node 24).
 
 ```powershell
-cd D:\lienquantoiduan\dudoanphim\fe
+cd fe
 npm ci
 npm run dev
 ```
@@ -15,6 +28,8 @@ npm run dev
 Mở http://127.0.0.1:5173. Giao diện có thể mở khi backend chưa chạy, nhưng chỉ dự đoán khi API và model sẵn sàng.
 
 ## Chạy backend
+
+Phần này dành cho khi chạy API trực tiếp bằng Python. Nếu đã chạy service `backend` qua Compose, có thể bỏ qua. Để dùng PostgreSQL từ API chạy bằng Python, chạy `docker compose up -d db` ở thư mục gốc, rồi đặt `DATABASE_URL` theo `be/.env.example`.
 
 Repo không chứa các file model/dữ liệu lớn. Bổ sung đúng các artifact của nhóm ML:
 
@@ -27,24 +42,13 @@ be/data/movies_clean.csv
 Hai file `schema.json`, `model_info_director_history.json` đã có trong repo. Dùng Python 3.12 theo môi trường backend đã công bố:
 
 ```powershell
-cd D:\lienquantoiduan\dudoanphim\be
+cd be
 py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Vite tự chuyển `/backend/*` tới `http://127.0.0.1:8000/*`, không cần sửa CORS để chạy local. Nếu backend chạy nơi khác, xem [cấu hình frontend](fe/README.md). Xem chi tiết backend trong [be/README.md](be/README.md).
-
-### Môi trường local đã thiết lập
-
-Ba artifact đã được chép vào đúng thư mục trên máy này và vẫn được Git ignore. `be/.venv` dùng Python 3.11 sẵn có trên máy với đúng các phiên bản thư viện trong `requirements-dev.txt`; toàn bộ 97 test, gồm tích hợp model thật, đã chạy qua. Khi mở lại dự án, chạy backend bằng môi trường này, không dùng Python global (khác phiên bản Scikit-learn):
-
-```powershell
-cd D:\lienquantoiduan\dudoanphim\be
-.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-Đã kiểm tra dự đoán thật từ giao diện qua Vite proxy tới FastAPI.
 
 ## Kiểm tra
 

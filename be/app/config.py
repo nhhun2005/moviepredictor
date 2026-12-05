@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     model_dir: Path = Path("models")
     dataset_path: Path = Path("data/movies_clean.csv")
+    database_url: str | None = None
+    allow_unavailable_models: bool = False
     model_tag: str = "director_history"
     log_level: str = "INFO"
     cors_origins: list[str] = Field(default_factory=list)

@@ -141,7 +141,14 @@ The `director_history` model variant depends on two dynamic runtime features com
 - `dir_prior_n`: Number of historical movies by `director` strictly before `release_year` (`release_year < query_year`, excluding `"unknown"`), across all eligible dataset splits (`train` and `test`). Uses the original `director` string (not the mapped `director_top` top-30 bucket).
 - `dir_prior_mean_logrev`: Mean `log_revenue_adj` of those prior movies, or the training-split (`split == "train"`) fallback mean when no prior movies exist or `director == "unknown"`.
 
-At startup, `DirectorHistoryService` reads **only** the four required columns (`director_main`, `release_year`, `log_revenue_adj`, `split`) via `pd.read_csv(..., usecols=...)` and keeps them in memory. No CSV or PKL files are read during requests, and no database is used.
+At startup, `DirectorHistoryService` reads **only** the four required columns (`director_main`, `release_year`, `log_revenue_adj`, `split`) via `pd.read_csv(..., usecols=...)` and keeps them in memory. Prediction requests use that snapshot. Training data management uses a separate PostgreSQL connection.
+
+### Training data
+
+Run `docker compose up -d --build` from the repo root, or set `DATABASE_URL` when running the API outside Docker. On startup, the API imports `DATASET_PATH` into `movies_clean`, preserving the source splits, and imports any available `tmdb_content.csv` and `movielens_links_matched.csv` beside it. Imports are transactional and recorded per dataset in `training_imports`.
+
+- `POST /api/v1/training/movies` accepts the prediction input fields plus `title` and actual `revenue_adj` (2010 USD). It returns the local row ID. API clients may supply a stable UUID as `request_id` to safely retry the same submission. The backend generates log values, categorical buckets and genre indicators. It computes the new HOT label at insertion using the 75th percentile of known movies released within ±2 years, including the new movie. Historical labels stay as imported.
+- `GET /api/v1/training/movies.csv` returns `movies_train.csv` with the original cleaned dataset columns and every row marked `train`. Optional source metadata such as votes and overview is blank for manually entered movies. Generate the two director-history features during retraining, as with the original clean dataset.
 
 ---
 

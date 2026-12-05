@@ -9,7 +9,7 @@ export class ApiError extends Error {
 
 export async function request(
   path,
-  { baseUrl = '/backend', fetcher = fetch, ...options } = {}
+  { baseUrl = '/backend', fetcher = fetch, responseType = 'json', ...options } = {}
 ) {
   let response
   try {
@@ -25,6 +25,11 @@ export async function request(
         ? 'Backend phản hồi quá lâu. Vui lòng thử lại.'
         : 'Không kết nối được backend. Hãy kiểm tra máy chủ API và thử lại.'
     )
+  }
+  if (response.ok && responseType === 'csv') {
+    if (!response.headers.get('content-type')?.startsWith('text/csv'))
+      throw new ApiError('API trả về dữ liệu không hợp lệ.')
+    return response.blob()
   }
   const body = await response.json().catch(() => null)
   if (!response.ok) {

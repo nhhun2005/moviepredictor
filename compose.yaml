@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: moviepredictor
+      POSTGRES_USER: moviepredictor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moviepredictor-local}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moviepredictor -d moviepredictor"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./be
+    environment:
+      DATABASE_URL: postgresql://moviepredictor:${POSTGRES_PASSWORD:-moviepredictor-local}@db:5432/moviepredictor
+      ALLOW_UNAVAILABLE_MODELS: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./be/models:/app/models:ro
+      - ./be/data:/app/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

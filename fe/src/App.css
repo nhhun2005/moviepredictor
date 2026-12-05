@@ -226,6 +226,62 @@ main {
   background: #19191c;
   overflow: hidden;
 }
+.training-panel {
+  max-width: 960px;
+}
+.training-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.training-heading h2 {
+  font-size: 17px;
+}
+.training-fields {
+  padding-top: 22px;
+}
+.training-fields .field {
+  margin-bottom: 0;
+}
+@media (min-width: 1080px) {
+  .training-fields .form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .training-fields .field:first-child {
+    grid-column: 1 / -1;
+  }
+}
+.training-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.training-download:hover:enabled {
+  border-color: var(--accent);
+}
+.training-download:disabled {
+  opacity: .65;
+}
+.training-feedback {
+  margin: 14px 25px 0;
+  font-size: 12px;
+}
+.training-fields .training-feedback {
+  margin-inline: 0;
+}
+.training-feedback:empty {
+  margin: 0;
+}
+.training-fields .training-actions {
+  justify-content: flex-end;
+}
 .card-heading {
   display: flex;
   align-items: center;
@@ -1424,7 +1480,8 @@ td small {
     border-radius: 6px 6px 0 0;
     gap: 7px;
     flex: 1;
-    white-space: nowrap;
+    min-width: 0;
+    white-space: normal;
     font-size: 9px;
   }
   .nav-item > svg {
