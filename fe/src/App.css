@@ -236,6 +236,52 @@ main {
 .training-heading h2 {
   font-size: 17px;
 }
+.training-heading > .training-header-actions,
+.training-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.training-import {
+  width: min(480px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #19191c;
+  color: inherit;
+}
+[data-theme='light'] .training-import {
+  background: #fff;
+}
+.training-import::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+.training-import form {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+}
+.training-import p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.training-import p:empty {
+  position: absolute;
+}
+.training-import a {
+  justify-self: start;
+  text-decoration: none;
+}
+.training-import .field {
+  min-width: 0;
+  margin: 0;
+}
+.training-import input[type='file'] {
+  height: auto;
+}
+.training-import-actions {
+  justify-content: flex-end;
+}
 .training-fields {
   padding-top: 22px;
 }

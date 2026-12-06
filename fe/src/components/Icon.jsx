@@ -47,6 +47,7 @@ export default function Icon({ name, size = 20 }) {
     ),
     moon: <path d="M20.5 13.5A9 9 0 0 1 10.5 3.5a9 9 0 1 0 10 10Z" />,
     download: <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />,
+    upload: <path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5" />,
     clock: (
       <>
         <circle cx="12" cy="12" r="9" />

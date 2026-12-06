@@ -144,5 +144,21 @@
   "Đã thêm “{title}” vào tập train.": "Added “{title}” to the training data.",
   "Không truy cập được tập train. Hãy kiểm tra PostgreSQL và cấu hình backend.": "The training dataset is unavailable. Check PostgreSQL and the backend configuration.",
   "Giá trị vượt quá giới hạn cho phép.": "The value exceeds the allowed range.",
-  "Doanh thu phải là số lớn hơn 0.": "Revenue must be greater than 0."
+  "Doanh thu phải là số lớn hơn 0.": "Revenue must be greater than 0.",
+  "Nhập CSV train": "Import training CSV",
+  "Tải mẫu CSV": "Download CSV template",
+  "Chọn tệp CSV": "Choose CSV file",
+  "Dùng mẫu CSV UTF-8, xóa các dòng ví dụ và nhập tối đa 1.000 phim (2 MB). Phân cách các thể loại bằng dấu |.": "Use the UTF-8 CSV template, remove the example rows, and enter up to 1,000 movies (2 MB). Separate genres with |.",
+  "Đóng": "Close",
+  "Nhập dữ liệu": "Import data",
+  "Đang nhập CSV…": "Importing CSV…",
+  "Đã nhập {count} phim vào tập train.": "Imported {count} movies into the training dataset.",
+  "Hãy lưu tệp CSV với mã hóa UTF-8.": "Save the CSV file with UTF-8 encoding.",
+  "Các cột CSV chưa đúng. Hãy dùng hàng tiêu đề trong tệp mẫu.": "The CSV columns are incorrect. Use the header from the template.",
+  "Dòng {line} không đúng định dạng CSV.": "Line {line} is not formatted correctly.",
+  "Dòng {line}: cột {field} có giá trị không hợp lệ.": "Line {line}: column {field} contains an invalid value.",
+  "Tệp CSV cần có ít nhất một dòng phim.": "The CSV must contain at least one movie.",
+  "Mỗi tệp chỉ được chứa tối đa 1.000 phim.": "Each file can contain up to 1,000 movies.",
+  "Tệp CSV vượt quá 2 MB.": "The CSV exceeds 2 MB.",
+  "Tệp đã thay đổi. Hãy chọn lại tệp CSV.": "The file has changed. Select the CSV again."
 }

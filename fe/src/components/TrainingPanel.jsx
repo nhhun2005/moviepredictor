@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import Field from './Field'
 import Icon from './Icon'
+import TrainingImport from './TrainingImport'
 import { toPayload, validateForm } from '../lib/api'
 import { useLanguage } from '../lib/i18n'
 
@@ -113,11 +114,14 @@ export default function TrainingPanel({ api, genres, genreNames }) {
     <section className="form-card training-panel" aria-labelledby="training-heading">
       <div className="card-heading training-heading">
         <h2 id="training-heading">{t('Thêm phim vào tập train')}</h2>
-        <button className="training-download" type="button" onClick={download}
-          disabled={downloading || saving}>
-          <Icon name="download" size={16} />
-          {t(downloading ? 'Đang xuất CSV…' : 'Xuất toàn bộ CSV train')}
-        </button>
+        <div className="training-header-actions">
+          <TrainingImport api={api} disabled={saving} errorMessage={errorMessage} />
+          <button className="training-download" type="button" onClick={download}
+            disabled={downloading || saving}>
+            <Icon name="download" size={16} />
+            {t(downloading ? 'Đang xuất CSV…' : 'Xuất toàn bộ CSV train')}
+          </button>
+        </div>
       </div>
       {downloadError && <p className="training-feedback field-error" role="alert">{t(downloadError)}</p>}
       <form ref={formRef} onSubmit={save} noValidate>

@@ -1,9 +1,10 @@
 export class ApiError extends Error {
-  constructor(message, status = 0, fields = {}) {
+  constructor(message, status = 0, fields = {}, detail = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fields = fields
+    this.detail = detail
   }
 }
 
@@ -47,7 +48,8 @@ export async function request(
           ? 'Mô hình chưa sẵn sàng. Hãy kiểm tra các file model và khởi động lại backend.'
           : 'Backend chưa xử lý được yêu cầu. Vui lòng thử lại.',
       response.status,
-      fields
+      fields,
+      body?.detail
     )
   }
   if (!body || typeof body !== 'object')

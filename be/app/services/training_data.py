@@ -4,6 +4,7 @@ import csv
 import json
 from math import log1p
 from pathlib import Path
+from uuid import UUID
 
 import psycopg
 from psycopg import sql
@@ -67,6 +68,11 @@ class TrainingData:
         with self._connect() as conn, conn.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_xact_lock(%s)", (WRITE_LOCK,))
             cursor.execute("CREATE TABLE IF NOT EXISTS training_imports (name text PRIMARY KEY)")
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS training_csv_requests (
+                    id uuid PRIMARY KEY, digest bytea NOT NULL, imported integer NOT NULL
+                )
+                """)
             definitions = sql.SQL(", ").join(
                 sql.SQL("{} {}").format(sql.Identifier(name), sql.SQL(type_))
                 for name, type_ in self.columns.items()
@@ -107,6 +113,35 @@ class TrainingData:
                 target.write(chunk)
 
     def add(self, movie: TrainingMovie) -> int:
+        with self._connect() as conn:
+            conn.execute("SELECT pg_advisory_xact_lock(%s)", (WRITE_LOCK,))
+            if movie.request_id is not None:
+                existing = conn.execute(
+                    "SELECT id FROM movies_clean WHERE request_id = %s", (movie.request_id,)
+                ).fetchone()
+                if existing is not None:
+                    return existing[0]
+            return self._insert(conn, movie)
+
+    def add_batch(self, movies: list[TrainingMovie], request_id: UUID, digest: bytes) -> int:
+        with self._connect() as conn:
+            conn.execute("SELECT pg_advisory_xact_lock(%s)", (WRITE_LOCK,))
+            existing = conn.execute(
+                "SELECT digest, imported FROM training_csv_requests WHERE id = %s", (request_id,)
+            ).fetchone()
+            if existing is not None:
+                if existing[0] != digest:
+                    raise BatchRequestConflict()
+                return existing[1]
+            for movie in movies:
+                self._insert(conn, movie)
+            conn.execute(
+                "INSERT INTO training_csv_requests (id, digest, imported) VALUES (%s, %s, %s)",
+                (request_id, digest, len(movies)),
+            )
+            return len(movies)
+
+    def _insert(self, conn: psycopg.Connection, movie: TrainingMovie) -> int:
         features = self.features
         genres = features.validate_genres(movie.genres)
         genre_columns = {features.genre_column_map[genre] for genre in genres}
@@ -130,30 +165,21 @@ class TrainingData:
             **{column: int(column in genre_columns) for column in features.genre_columns},
             "request_id": movie.request_id,
         }
-        with self._connect() as conn:
-            conn.execute("SELECT pg_advisory_xact_lock(%s)", (WRITE_LOCK,))
-            if movie.request_id is not None:
-                existing = conn.execute(
-                    "SELECT id FROM movies_clean WHERE request_id = %s", (movie.request_id,)
-                ).fetchone()
-                if existing is not None:
-                    return existing[0]
-
-            row["hot"] = conn.execute(
-                """
-                SELECT (%s >= percentile_cont(0.75) WITHIN GROUP (ORDER BY revenue))::int
-                FROM (
-                    SELECT revenue_adj::double precision AS revenue
-                    FROM movies_clean WHERE release_year BETWEEN %s AND %s
-                    UNION ALL SELECT %s::double precision
-                ) AS window_movies
-                """,
-                (movie.revenue_adj, movie.release_year - 2, movie.release_year + 2, movie.revenue_adj),
-            ).fetchone()[0]
-            query = sql.SQL("INSERT INTO movies_clean ({}) VALUES ({}) RETURNING id").format(
-                _identifiers(row), sql.SQL(", ").join(sql.Placeholder() for _ in row)
-            )
-            return conn.execute(query, tuple(row.values())).fetchone()[0]
+        row["hot"] = conn.execute(
+            """
+            SELECT (%s >= percentile_cont(0.75) WITHIN GROUP (ORDER BY revenue))::int
+            FROM (
+                SELECT revenue_adj::double precision AS revenue
+                FROM movies_clean WHERE release_year BETWEEN %s AND %s
+                UNION ALL SELECT %s::double precision
+            ) AS window_movies
+            """,
+            (movie.revenue_adj, movie.release_year - 2, movie.release_year + 2, movie.revenue_adj),
+        ).fetchone()[0]
+        query = sql.SQL("INSERT INTO movies_clean ({}) VALUES ({}) RETURNING id").format(
+            _identifiers(row), sql.SQL(", ").join(sql.Placeholder() for _ in row)
+        )
+        return conn.execute(query, tuple(row.values())).fetchone()[0]
 
     def export_csv(self) -> bytes:
         query = sql.SQL(
@@ -162,3 +188,7 @@ class TrainingData:
         ).format(_identifiers(self.columns))
         with self._connect() as conn, conn.cursor().copy(query) as source:
             return b"".join(bytes(chunk) for chunk in source)
+
+
+class BatchRequestConflict(Exception):
+    """An import key was reused for a different CSV."""
